@@ -1,0 +1,4 @@
+/* Square corners on every GTK widget and window. */
+* {
+  border-radius: 0;
+}

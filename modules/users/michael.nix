@@ -6,6 +6,7 @@
       initialPassword = "changeme";
       extraGroups = [
         "networkmanager"
+        "video" # backlight control
         "wheel"
       ];
     };

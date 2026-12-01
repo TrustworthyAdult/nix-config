@@ -10,18 +10,29 @@ in
       nixos.boot
       nixos.nix
       nixos.locale
+      nixos.console
+      nixos.fonts
       nixos.networking
+      nixos.bluetooth
       nixos.audio
       nixos.printing
+      nixos.storage
+      nixos.power
 
-      nixos.gnome
-      nixos.niri
+      nixos.hyprland
+      nixos.noctalia
+      nixos.bar
+      nixos.notifications
+      nixos.greeter
+      nixos.toolkits
 
       nixos.zsh
+      nixos.cli
       nixos.git
       nixos.gh
 
       nixos.firefox
+      nixos.spotify
       nixos.ghostty
       nixos.neovim
 

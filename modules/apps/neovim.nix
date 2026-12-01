@@ -1,12 +1,9 @@
 # Neovim via nvf, loosely modelled on LazyVim's defaults:
-# onedark (matches Ghostty), snacks (picker, explorer, dashboard, notifier, lazygit),
-# blink.cmp, lualine, bufferline, which-key, gitsigns, flash, noice,
-# trouble, todo-comments, grug-far, mini.ai/pairs, treesitter + LSP.
-{
-  inputs,
-  config,
-  ...
-}:
+# nvf's built-in theme (matching Ghostty; see theme.nix), snacks (picker,
+# explorer, dashboard, notifier, lazygit), blink.cmp, lualine, bufferline,
+# which-key, gitsigns, flash, noice, trouble, todo-comments, grug-far,
+# mini.ai/pairs, treesitter + LSP.
+{ inputs, config, ... }:
 let
   inherit (config) theme;
 
@@ -19,7 +16,7 @@ let
   };
 in
 {
-  flake.modules.nixos.neovim = { pkgs, ... }: {
+  flake.modules.nixos.neovim = { pkgs, lib, ... }: {
     imports = [ inputs.nvf.nixosModules.default ];
 
     programs.nvf = {
@@ -58,6 +55,8 @@ in
           showmode = false;
           timeoutlen = 300;
           updatetime = 200;
+          # Square borders on floating windows. Snacks and blink follow this.
+          winborder = "single";
         };
 
         clipboard = {
@@ -66,16 +65,41 @@ in
           providers.wl-copy.enable = true;
         };
 
+        # nvf's built-in theme support: it adds the plugin and applies the
+        # colorscheme before any other plugin is set up.
         theme = {
           enable = true;
-          inherit (theme.nvf) name style;
+          inherit (theme.nvim) name style;
+          # No background of its own, so Ghostty's see-through background
+          # (apps/ghostty.nix) shows through.
+          transparent = true;
         };
 
         # UI
-        statusline.lualine.enable = true;
+        statusline.lualine = {
+          enable = true;
+          setupOpts.options.theme = theme.nvim.name;
+        };
         tabline.nvimBufferline.enable = true;
         binds.whichKey.enable = true;
-        ui.noice.enable = true;
+
+        # Square borders for plugins that pick their own: nvf's border style
+        # (which which-key follows), and noice's rounded views.
+        ui.borders.globalStyle = "single";
+        ui.noice = {
+          enable = true;
+          setupOpts.views =
+            lib.genAttrs
+              [
+                "popup"
+                "cmdline_popup"
+                "cmdline_input"
+                "confirm"
+              ]
+              (_: {
+                border.style = "single";
+              });
+        };
         visuals.nvim-web-devicons.enable = true;
 
         utility.snacks-nvim = {
@@ -95,6 +119,9 @@ in
                   padding = 1;
                 }
               ];
+              # fastfetch's NixOS logo, generated with
+              # `fastfetch --logo nixos --structure "" --pipe` (fastfetch 2.71).
+              preset.header = builtins.readFile ./_nixos-logo.txt;
               preset.keys = [
                 {
                   icon = " ";
