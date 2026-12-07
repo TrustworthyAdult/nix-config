@@ -1,5 +1,5 @@
-# Spotify, patched with spicetify to use its official Gruvbox theme
-# (Onepunch, dark scheme).
+# Spotify, patched with spicetify to use Catppuccin's official theme
+# (Mocha flavour).
 { inputs, ... }:
 {
   flake.modules.nixos.spotify =
@@ -12,8 +12,8 @@
 
       programs.spicetify = {
         enable = true;
-        theme = spicePkgs.themes.onepunch;
-        colorScheme = "dark";
+        theme = spicePkgs.themes.catppuccin;
+        colorScheme = "mocha";
       };
     };
 }

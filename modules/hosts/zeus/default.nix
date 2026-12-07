@@ -30,6 +30,7 @@ in
       nixos.cli
       nixos.git
       nixos.gh
+      nixos.rust
 
       nixos.firefox
       nixos.spotify

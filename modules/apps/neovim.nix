@@ -2,7 +2,8 @@
 # nvf's built-in theme (matching Ghostty; see theme.nix), snacks (picker,
 # explorer, dashboard, notifier, lazygit), blink.cmp, lualine, bufferline,
 # which-key, gitsigns, flash, noice, trouble, todo-comments, grug-far,
-# mini.ai/pairs, treesitter + LSP.
+# mini.ai/pairs, treesitter + LSP, and Rust (rust-analyzer with clippy,
+# crates.nvim, codelldb).
 { inputs, config, ... }:
 let
   inherit (config) theme;
@@ -78,7 +79,7 @@ in
         # UI
         statusline.lualine = {
           enable = true;
-          setupOpts.options.theme = theme.nvim.name;
+          setupOpts.options.theme = theme.nvim.lualine;
         };
         tabline.nvimBufferline.enable = true;
         binds.whichKey.enable = true;
@@ -192,7 +193,20 @@ in
           lua.enable = true;
           bash.enable = true;
           markdown.enable = true;
+          toml.enable = true;
+          rust = {
+            enable = true;
+            # Inline crates.io versions, completion and upgrades in Cargo.toml.
+            extensions.crates-nvim.enable = true;
+            # Step through binaries and tests with codelldb.
+            dap.enable = true;
+          };
         };
+
+        # Lint with clippy rather than plain `cargo check`.
+        lsp.servers.rust-analyzer.settings.rust-analyzer.check.command = "clippy";
+
+        debugger.nvim-dap.ui.enable = true;
 
         extraPackages = [ pkgs.lazygit ];
 

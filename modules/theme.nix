@@ -1,22 +1,22 @@
-# The look, in one place: Gruvbox (dark), square corners, and JetBrains Mono
+# The look, in one place: Catppuccin Mocha, square corners, and JetBrains Mono
 # (its Nerd Font build) for the things this config styles itself: the
 # terminal, Neovim, Waybar, mako and Noctalia. General apps keep their own
 # fonts (see system/fonts.nix).
 #
-# Every app uses an existing Gruvbox port: nvf's built-in gruvbox theme,
-# Ghostty's built-in "Gruvbox Dark", and Noctalia's built-in "Gruvbox"
+# Every app uses an existing Catppuccin port: nvf's built-in catppuccin theme,
+# Ghostty's built-in "Catppuccin Mocha", and Noctalia's built-in "Catppuccin"
 # palette, which Noctalia's templates carry on to GTK and Qt.
 #
 # Things without a port (the greeter, Hyprland's borders, Waybar, mako,
 # starship and the console) take their colours from a pinned copy of that
-# same Noctalia palette, _palettes/gruvbox.json, extracted mechanically from
+# same Noctalia palette, _palettes/catppuccin.json, extracted mechanically from
 # Noctalia's source (src/theme/builtin_palettes.cpp, v5.6.0) into its palette
 # file format. Nothing is hand-picked.
 { lib, ... }:
 let
   inherit (lib) mkOption types;
 
-  palette = (lib.importJSON ./_palettes/gruvbox.json).dark;
+  palette = (lib.importJSON ./_palettes/catppuccin.json).dark;
   terminal = palette.terminal;
 in
 {
@@ -98,6 +98,10 @@ in
         type = types.str;
         description = "Style (variant) of the nvf theme.";
       };
+      lualine = mkOption {
+        type = types.str;
+        description = "Name of the matching lualine theme.";
+      };
       statusline = mkOption {
         type = types.attrsOf (
           types.submodule {
@@ -142,46 +146,56 @@ in
   };
 
   config.theme = {
-    name = "Gruvbox";
-    wallpaper = ./_wallpapers/gruvbox-dark-blue.png;
+    name = "Catppuccin Mocha";
+    wallpaper = ./_wallpapers/nix-magenta-blue-1920x1080.png;
     cursor = {
-      name = "Capitaine Cursors (Gruvbox)";
-      package = pkgs: pkgs.capitaine-cursors-themed;
+      name = "catppuccin-mocha-dark-cursors";
+      package = pkgs: pkgs.catppuccin-cursors.mochaDark;
       size = 24;
     };
     icons = {
-      name = "Gruvbox-Plus-Dark";
-      package = pkgs: pkgs.gruvbox-plus-icons;
+      # Papirus with Catppuccin's Mocha folder colours (blue accent).
+      name = "Papirus-Dark";
+      package = pkgs: pkgs.catppuccin-papirus-folders;
     };
-    ghostty = "Gruvbox Dark";
+    ghostty = "Catppuccin Mocha";
     noctalia = {
       source = "builtin";
-      name = "Gruvbox";
+      name = "Catppuccin";
     };
     nvim = {
-      name = "gruvbox";
-      style = "dark";
-      # As rendered by lualine's gruvbox theme (normal mode). `#504945` is
-      # Gruvbox's bg2, which isn't in the Noctalia palette.
-      statusline = {
-        edge = {
-          fg = terminal.normal.white;
-          bg = "#504945";
+      name = "catppuccin";
+      style = "mocha";
+      lualine = "catppuccin-mocha";
+      # As rendered by catppuccin.nvim's lualine theme (normal mode): a is
+      # blue on mantle, b blue on surface0, c text on mantle. `#181825` is
+      # Mocha's mantle, which isn't in the Noctalia palette. (In Neovim c is
+      # see-through; the bar uses mantle as its background instead.)
+      statusline =
+        let
+          blue = terminal.normal.blue;
+          surface0 = palette.surface_container;
+          mantle = "#181825";
+        in
+        {
+          edge = {
+            fg = blue;
+            bg = surface0;
+          };
+          a = {
+            fg = mantle;
+            bg = blue;
+            bold = true;
+          };
+          b = {
+            fg = blue;
+            bg = surface0;
+          };
+          c = {
+            fg = palette.on_surface;
+            bg = mantle;
+          };
         };
-        a = {
-          fg = palette.surface;
-          bg = terminal.normal.white;
-          bold = true;
-        };
-        b = {
-          fg = terminal.foreground;
-          bg = "#504945";
-        };
-        c = {
-          fg = terminal.normal.white;
-          bg = palette.surface_container;
-        };
-      };
     };
 
     colors = removeAttrs palette [ "terminal" ];
