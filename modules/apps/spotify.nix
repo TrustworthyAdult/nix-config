@@ -1,5 +1,5 @@
-# Spotify, patched with spicetify to use Catppuccin's official theme
-# (Mocha flavour).
+# Spotify, patched with spicetify to use its official Text theme in the
+# Everforest (dark, medium) colour scheme.
 { inputs, ... }:
 {
   flake.modules.nixos.spotify =
@@ -12,8 +12,8 @@
 
       programs.spicetify = {
         enable = true;
-        theme = spicePkgs.themes.catppuccin;
-        colorScheme = "mocha";
+        theme = spicePkgs.themes.text;
+        colorScheme = "EverforestDarkMedium";
       };
     };
 }

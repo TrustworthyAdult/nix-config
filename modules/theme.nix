@@ -1,22 +1,22 @@
-# The look, in one place: Catppuccin Mocha, square corners, and JetBrains Mono
-# (its Nerd Font build) for the things this config styles itself: the
+# The look, in one place: Everforest (dark, medium), square corners, and
+# JetBrains Mono (its Nerd Font build) for the things this config styles: the
 # terminal, Neovim, Waybar, mako and Noctalia. General apps keep their own
 # fonts (see system/fonts.nix).
 #
-# Every app uses an existing Catppuccin port: nvf's built-in catppuccin theme,
-# Ghostty's built-in "Catppuccin Mocha", and Noctalia's built-in "Catppuccin"
-# palette, which Noctalia's templates carry on to GTK and Qt.
+# Every app uses an existing Everforest port: nvf's built-in everforest theme,
+# Ghostty's built-in "Everforest Dark Med", and Noctalia's community
+# "Everforest" palette, which Noctalia's templates carry on to GTK and Qt.
 #
 # Things without a port (the greeter, Hyprland's borders, Waybar, mako,
 # starship and the console) take their colours from a pinned copy of that
-# same Noctalia palette, _palettes/catppuccin.json, extracted mechanically from
-# Noctalia's source (src/theme/builtin_palettes.cpp, v5.6.0) into its palette
-# file format. Nothing is hand-picked.
+# same Noctalia palette, _palettes/everforest.json, fetched unchanged from
+# its community catalogue (api.noctalia.dev/palette/Everforest?version=2).
+# Nothing is hand-picked.
 { lib, ... }:
 let
   inherit (lib) mkOption types;
 
-  palette = (lib.importJSON ./_palettes/catppuccin.json).dark;
+  palette = (lib.importJSON ./_palettes/everforest.json).dark;
   terminal = palette.terminal;
 in
 {
@@ -146,54 +146,53 @@ in
   };
 
   config.theme = {
-    name = "Catppuccin Mocha";
-    wallpaper = ./_wallpapers/nix-magenta-blue-1920x1080.png;
+    name = "Everforest";
+    wallpaper = ./_wallpapers/everforest-mojave.png;
     cursor = {
-      name = "catppuccin-mocha-dark-cursors";
-      package = pkgs: pkgs.catppuccin-cursors.mochaDark;
+      name = "everforest-cursors";
+      package = pkgs: pkgs.everforest-cursors;
       size = 24;
     };
     icons = {
-      # Papirus with Catppuccin's Mocha folder colours (blue accent).
-      name = "Papirus-Dark";
-      package = pkgs: pkgs.catppuccin-papirus-folders;
+      name = "Everforest-Dark";
+      package = pkgs: pkgs.everforest-gtk-theme;
     };
-    ghostty = "Catppuccin Mocha";
+    ghostty = "Everforest Dark Med";
     noctalia = {
-      source = "builtin";
-      name = "Catppuccin";
+      source = "community";
+      name = "Everforest";
     };
     nvim = {
-      name = "catppuccin";
-      style = "mocha";
-      lualine = "catppuccin-mocha";
-      # As rendered by catppuccin.nvim's lualine theme (normal mode): a is
-      # blue on mantle, b blue on surface0, c text on mantle. `#181825` is
-      # Mocha's mantle, which isn't in the Noctalia palette. (In Neovim c is
-      # see-through; the bar uses mantle as its background instead.)
+      name = "everforest";
+      style = "medium";
+      lualine = "everforest";
+      # As rendered by everforest's lualine theme (normal mode, dark medium):
+      # a is bg0 on statusline1 (green), bold; b grey2 on bg3; c grey1 on bg1.
+      # bg1 (#343f44) isn't in the Noctalia palette; the rest are.
       statusline =
         let
-          blue = terminal.normal.blue;
-          surface0 = palette.surface_container;
-          mantle = "#181825";
+          green = palette.primary; # statusline1
+          bg0 = palette.surface_container;
+          bg3 = palette.shadow;
+          grey2 = palette.tertiary;
         in
         {
           edge = {
-            fg = blue;
-            bg = surface0;
+            fg = green;
+            bg = bg3;
           };
           a = {
-            fg = mantle;
-            bg = blue;
+            fg = bg0;
+            bg = green;
             bold = true;
           };
           b = {
-            fg = blue;
-            bg = surface0;
+            fg = grey2;
+            bg = bg3;
           };
           c = {
-            fg = palette.on_surface;
-            bg = mantle;
+            fg = palette.on_surface; # grey1
+            bg = "#343f44";
           };
         };
     };
