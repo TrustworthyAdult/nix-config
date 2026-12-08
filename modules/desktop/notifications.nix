@@ -8,6 +8,9 @@
 let
   inherit (config.theme) font;
   c = config.theme.colors;
+  # The scheme's own text colour (some palettes, like Everforest's, use a
+  # dim grey for `on_surface`).
+  text = config.theme.terminal.foreground;
 in
 {
   flake.modules.nixos.notifications =
@@ -26,7 +29,7 @@ in
         settings = {
           font = "${font.ui.family} ${toString font.ui.size}";
           background-color = c.surface;
-          text-color = c.on_surface;
+          text-color = text;
           border-color = c.primary;
           progress-color = "over ${c.surface_container}";
           border-size = 2;

@@ -1,4 +1,4 @@
-# Noctalia (v5): the desktop shell on top of Hyprland, minus the bar and app
+# Noctalia (v5): the desktop shell on top of niri, minus the bar and app
 # notifications. That means the launcher, OSD, lock screen and idle,
 # clipboard history, polkit prompts, the session menu, and the control
 # centre with its network, Bluetooth, audio, calendar and power tabs.

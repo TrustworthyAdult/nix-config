@@ -19,7 +19,7 @@ in
       nixos.storage
       nixos.power
 
-      nixos.hyprland
+      nixos.niri
       nixos.noctalia
       nixos.bar
       nixos.notifications

@@ -22,6 +22,9 @@
 let
   inherit (config.theme) font;
   c = config.theme.colors;
+  # The scheme's own text colour (some palettes, like Everforest's, use a
+  # dim grey for `on_surface`).
+  text = config.theme.terminal.foreground;
   sl = config.theme.nvim.statusline;
 
   # A Nerd Font glyph from its hex code point (Nix strings have no \u).
@@ -36,7 +39,7 @@ let
       style = sl.a;
     }
     {
-      modules = [ "hyprland/workspaces" ];
+      modules = [ "niri/workspaces" ];
       style = sl.b;
     }
   ];
@@ -76,12 +79,12 @@ let
       tooltip = false;
       on-click = noctalia "panel-toggle launcher";
     };
-    "hyprland/workspaces" = {
-      format = "{id}";
-      on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
-      on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
+    "niri/workspaces" = {
+      format = "{index}";
+      on-scroll-up = "niri msg action focus-workspace-up";
+      on-scroll-down = "niri msg action focus-workspace-down";
     };
-    "hyprland/window" = {
+    "niri/window" = {
       format = "{title}";
       max-length = 80;
       separate-outputs = true;
@@ -150,7 +153,7 @@ let
     };
   };
 
-  # Waybar's CSS id for a module: "hyprland/window" → "window",
+  # Waybar's CSS id for a module: "niri/window" → "window",
   # "custom/x" → "custom-x".
   cssId =
     module:
@@ -166,7 +169,7 @@ let
 
   # Segment colours, or the bar itself beyond either end. The bar's own
   # background is see-through (lualine's `c`, slightly transparent, blurred
-  # by Hyprland), so a separator next to it is transparent rather than a
+  # by niri), so a separator next to it is transparent rather than a
   # second layer of the same tint.
   barOpacity = 0.85;
   bgAt =
@@ -340,7 +343,7 @@ let
       border: 1px solid ${sl.a.bg};
     }
     tooltip label {
-      color: ${c.on_surface};
+      color: ${text};
     }
 
     ${segmentCss leftSep (i: i + 1) leftModules left}
@@ -363,7 +366,7 @@ in
             "custom/edge"
           ]
           ++ concatImap (i: s: leftModules i s ++ [ (leftSep i) ]) left
-          ++ [ "hyprland/window" ];
+          ++ [ "niri/window" ];
           modules-center = [ ];
           modules-right = [ "tray" ] ++ concatImap (i: s: [ (rightSep i) ] ++ rightModules i s) right;
         }

@@ -1,6 +1,6 @@
 { lib, config, ... }:
 {
-  # Shared with the compositor (Hyprland) and the greeter, which don't
+  # Shared with the compositor (niri) and the greeter, which don't
   # read the console keymap.
   options.keyboard.layout = lib.mkOption {
     type = lib.types.str;

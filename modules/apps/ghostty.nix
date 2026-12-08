@@ -17,7 +17,7 @@ in
         cursor-style-blink = false;
         window-padding-x = 8;
         window-padding-y = 6;
-        # Only the background is see-through, so text stays crisp. Hyprland
+        # Only the background is see-through, so text stays crisp. niri
         # exempts Ghostty from its whole-window opacity and blurs behind it.
         background-opacity = 0.9;
       };

@@ -7,7 +7,7 @@
 # Ghostty's built-in "Everforest Dark Med", and Noctalia's community
 # "Everforest" palette, which Noctalia's templates carry on to GTK and Qt.
 #
-# Things without a port (the greeter, Hyprland's borders, Waybar, mako,
+# Things without a port (the greeter, niri's borders, Waybar, mako,
 # starship and the console) take their colours from a pinned copy of that
 # same Noctalia palette, _palettes/everforest.json, fetched unchanged from
 # its community catalogue (api.noctalia.dev/palette/Everforest?version=2).
