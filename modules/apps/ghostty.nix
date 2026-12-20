@@ -1,5 +1,9 @@
 # Ghostty with the theme's built-in Ghostty port and the monospace font.
-{ inputs, config, ... }:
+{
+  inputs,
+  config,
+  ...
+}:
 let
   inherit (config) theme;
 in
@@ -15,11 +19,14 @@ in
         font-size = theme.font.mono.size + 1;
         cursor-style = "block";
         cursor-style-blink = false;
-        window-padding-x = 8;
-        window-padding-y = 6;
-        # Only the background is see-through, so text stays crisp. niri
-        # exempts Ghostty from its whole-window opacity and blurs behind it.
-        background-opacity = 0.9;
+        # No padding: the first row and column touch the window's edges.
+        # The window is rarely a whole number of cells, so the leftover
+        # sliver (at the bottom and right) takes the colour of the cells
+        # next to it, and e.g. Neovim's last line reaches the bottom edge.
+        window-padding-x = 0;
+        window-padding-y = 0;
+        window-padding-balance = false;
+        window-padding-color = "extend";
       };
     };
 

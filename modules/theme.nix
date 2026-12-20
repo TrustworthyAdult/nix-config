@@ -1,22 +1,24 @@
-# The look, in one place: Everforest (dark, medium), square corners, and
-# JetBrains Mono (its Nerd Font build) for the things this config styles: the
-# terminal, Neovim, Waybar, mako and Noctalia. General apps keep their own
-# fonts (see system/fonts.nix).
+# The look, in one place: Sonokai (its default style), square corners, no
+# transparency, and JetBrains Mono (its Nerd Font build) for the things this
+# config styles: the terminal, Neovim, Waybar, mako and Noctalia. General
+# apps keep their own fonts (see system/fonts.nix).
 #
-# Every app uses an existing Everforest port: nvf's built-in everforest theme,
-# Ghostty's built-in "Everforest Dark Med", and Noctalia's community
-# "Everforest" palette, which Noctalia's templates carry on to GTK and Qt.
+# Ports used where they exist: Sonokai's own Neovim colorscheme and lualine
+# theme, and Ghostty's built-in "Sonokai". btop and bat use the terminal's
+# colours. Sonokai has no icons or cursors; Papirus and Bibata are neutral.
 #
-# Things without a port (the greeter, niri's borders, Waybar, mako,
-# starship and the console) take their colours from a pinned copy of that
-# same Noctalia palette, _palettes/everforest.json, fetched unchanged from
-# its community catalogue (api.noctalia.dev/palette/Everforest?version=2).
-# Nothing is hand-picked.
+# Noctalia has no Sonokai palette (built in or community), so
+# _palettes/sonokai.json is one in Noctalia's format, mapped from Sonokai's
+# own default-style palette (sainnhe/sonokai, autoload/sonokai.vim) and the
+# terminal colours of Ghostty's Sonokai port. Noctalia's templates carry it
+# on to GTK, Qt and Firefox; the greeter, niri, Waybar, mako, Spotify,
+# starship and the console take their colours from it too.
 { lib, ... }:
 let
   inherit (lib) mkOption types;
 
-  palette = (lib.importJSON ./_palettes/everforest.json).dark;
+  paletteFile = lib.importJSON ./_palettes/sonokai.json;
+  palette = paletteFile.dark;
   terminal = palette.terminal;
 in
 {
@@ -41,11 +43,20 @@ in
       description = "The scheme's 16 terminal colours, 0-15.";
     };
     wallpaper = mkOption {
-      type = types.path;
+      type = types.nullOr types.path;
+      default = null;
       description = ''
-        Desktop wallpaper. A path in this repo: Nix copies it into the store
-        on rebuild, so it travels with the config. (It must be tracked by
-        git, or the flake can't see it.)
+        Desktop wallpaper, or null for a plain `background` colour. A path in
+        this repo: Nix copies it into the store on rebuild, so it travels
+        with the config. (It must be tracked by git, or the flake can't see
+        it.)
+      '';
+    };
+    background = mkOption {
+      type = types.str;
+      description = ''
+        Solid desktop colour: shown when there's no wallpaper, and behind
+        the workspaces in niri's overview.
       '';
     };
     cursor = {
@@ -81,12 +92,23 @@ in
         type = types.enum [
           "builtin"
           "community"
+          "custom"
         ];
-        description = "Where Noctalia gets the palette: built in, or its community catalogue.";
+        description = ''
+          Where Noctalia gets the palette: built in, its community catalogue,
+          or (for a scheme it has neither for) `custom`, the palette file
+          this theme's colours come from.
+        '';
       };
       name = mkOption {
-        type = types.str;
-        description = "Name of the matching Noctalia palette.";
+        type = types.nullOr types.str;
+        default = null;
+        description = "Name of the matching Noctalia palette (unused for `custom`).";
+      };
+      palette = mkOption {
+        type = types.attrsOf types.anything;
+        default = { };
+        description = "The whole palette file, for `custom`.";
       };
     };
     nvim = {
@@ -102,23 +124,21 @@ in
         type = types.str;
         description = "Name of the matching lualine theme.";
       };
-      statusline = mkOption {
-        type = types.attrsOf (
-          types.submodule {
-            options = {
-              fg = mkOption { type = types.str; };
-              bg = mkOption { type = types.str; };
-              bold = mkOption {
-                type = types.bool;
-                default = false;
-              };
-            };
-          }
-        );
+      plugin = mkOption {
+        type = types.nullOr (types.functionTo types.package);
+        default = null;
         description = ''
-          Neovim's status line (lualine) in normal mode, per section: `edge`
-          (the left edge bar), `a` (the mode), `b` and `c`, each with `fg`,
-          `bg` and whether its text is `bold`. The bar reuses them to match it.
+          For a scheme nvf has no built-in theme for: a function from pkgs to
+          the colorscheme plugin, used instead of nvf's theme support (and
+          `name` and `style` are then unused). `setup` applies it.
+        '';
+      };
+      setup = mkOption {
+        type = types.lines;
+        default = "";
+        description = ''
+          Lua that sets up and applies `plugin`'s colorscheme. It runs where
+          nvf runs its own themes: before any other plugin is set up.
         '';
       };
     };
@@ -146,55 +166,36 @@ in
   };
 
   config.theme = {
-    name = "Everforest";
-    wallpaper = ./_wallpapers/everforest-mojave.png;
+    name = "Sonokai";
+    # No wallpaper: a plain desktop in Sonokai's bg0, a step darker than
+    # the bar (bg1).
+    wallpaper = null;
+    background = palette.surface;
+    # Sonokai has no cursors or icons of its own; these are neutral dark ones.
     cursor = {
-      name = "everforest-cursors";
-      package = pkgs: pkgs.everforest-cursors;
+      name = "Bibata-Modern-Classic";
+      package = pkgs: pkgs.bibata-cursors;
       size = 24;
     };
     icons = {
-      name = "Everforest-Dark";
-      package = pkgs: pkgs.everforest-gtk-theme;
+      name = "Papirus-Dark";
+      package = pkgs: pkgs.papirus-icon-theme;
     };
-    ghostty = "Everforest Dark Med";
+    ghostty = "Sonokai";
     noctalia = {
-      source = "community";
-      name = "Everforest";
+      source = "custom";
+      palette = paletteFile;
     };
     nvim = {
-      name = "everforest";
-      style = "medium";
-      lualine = "everforest";
-      # As rendered by everforest's lualine theme (normal mode, dark medium):
-      # a is bg0 on statusline1 (green), bold; b grey2 on bg3; c grey1 on bg1.
-      # bg1 (#343f44) isn't in the Noctalia palette; the rest are.
-      statusline =
-        let
-          green = palette.primary; # statusline1
-          bg0 = palette.surface_container;
-          bg3 = palette.shadow;
-          grey2 = palette.tertiary;
-        in
-        {
-          edge = {
-            fg = green;
-            bg = bg3;
-          };
-          a = {
-            fg = bg0;
-            bg = green;
-            bold = true;
-          };
-          b = {
-            fg = grey2;
-            bg = bg3;
-          };
-          c = {
-            fg = palette.on_surface; # grey1
-            bg = "#343f44";
-          };
-        };
+      # Not one of nvf's built-in themes, so Sonokai's own plugin.
+      name = "sonokai";
+      style = "default";
+      lualine = "sonokai";
+      plugin = pkgs: pkgs.vimPlugins.sonokai;
+      setup = ''
+        vim.g.sonokai_style = "default"
+        vim.cmd.colorscheme("sonokai")
+      '';
     };
 
     colors = removeAttrs palette [ "terminal" ];

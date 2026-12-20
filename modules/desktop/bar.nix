@@ -1,13 +1,14 @@
-# Waybar, built to look like Neovim's status line (lualine with the theme's
-# lualine colours, as nvf sets it up), with the theme font:
+# Waybar as a powerline, in the style of Neovim's status line (lualine) but
+# in the theme's own colours, with the theme font:
 #
-#   ▎[  ]◤[ 1 2 3 ]◤ window title     tray ◥[ vol │ … │ battery ]◥[ clock │ ⏻ ]
+#   [  ]◤[ 1 2 3 ]◤ window title     tray ◥[ vol │ … │ battery ]◥[ clock │ ⏻ ]
 #
 # The NixOS logo sits where lualine shows the mode and opens the launcher.
-# Sections use lualine's colours (`theme.nvim.statusline`): `a` for the
-# outer segments, `b` for the inner ones, `c` for the bar itself. Like
-# lualine, segments end in a "/" slant on the left and start with a "\"
-# slant on the right, and modules within a segment are divided by thin
+# The outer segments are the palette's accents (primary on the left,
+# tertiary on the right), the inner ones a raised surface with each icon in
+# its own terminal colour, and the bar itself a shade above the windows.
+# Like lualine, segments end in a "/" slant on the left and start with a
+# "\" slant on the right, and modules within a segment are divided by thin
 # slants.
 #
 # Clicking a segment opens the matching tab of Noctalia's control centre
@@ -25,10 +26,25 @@ let
   # The scheme's own text colour (some palettes, like Everforest's, use a
   # dim grey for `on_surface`).
   text = config.theme.terminal.foreground;
-  sl = config.theme.nvim.statusline;
+  ansi = config.theme.terminal.normal;
+
+  # Segment colours. The bar sits on `surface_container`, a shade above the
+  # windows (`surface`); inner segments are raised a step further.
+  bar = c.surface_container;
+  accent = bg: fg: {
+    inherit bg fg;
+    bold = true;
+  };
+  inner = {
+    bg = c.outline_variant;
+    fg = text;
+    bold = false;
+  };
 
   # A Nerd Font glyph from its hex code point (Nix strings have no \u).
   glyph = code: builtins.fromJSON ''"\u${code}"'';
+  # An icon in its own colour, through Waybar's Pango markup.
+  icon = color: s: "<span color='${color}'>${s}</span>";
 
   noctalia = args: "noctalia msg ${args}";
   controlCentre = tab: noctalia "panel-toggle control-center ${tab}";
@@ -36,11 +52,11 @@ let
   left = [
     {
       modules = [ "custom/nixos" ];
-      style = sl.a;
+      style = accent c.primary c.on_primary;
     }
     {
       modules = [ "niri/workspaces" ];
-      style = sl.b;
+      style = inner;
     }
   ];
 
@@ -53,7 +69,7 @@ let
         "bluetooth"
         "battery"
       ];
-      style = sl.b;
+      style = inner;
     }
     {
       modules = [
@@ -61,17 +77,15 @@ let
         "clock"
         "custom/power"
       ];
-      style = sl.a;
+      style = accent c.tertiary c.on_tertiary;
     }
   ];
 
   hideable = [ "custom/dnd" ];
 
+  # Icon colours in the inner segment, from the terminal palette (in
+  # Sonokai, "cyan" is its orange).
   moduleSettings = makoctl: {
-    "custom/edge" = {
-      format = glyph "258e"; # ▎, lualine's left edge
-      tooltip = false;
-    };
     "custom/nixos" = {
       # nf-linux-nixos. The icon is drawn wider than its cell, so spaces
       # either side give it room.
@@ -94,31 +108,31 @@ let
       spacing = 8;
     };
     pulseaudio = {
-      format = "󰕾 {volume}%";
-      format-muted = "󰝟 mute";
+      format = "${icon ansi.yellow "󰕾"} {volume}%";
+      format-muted = "${icon c.on_surface_variant "󰝟"} mute";
       on-click = controlCentre "audio";
       on-click-right = noctalia "volume-mute";
     };
     backlight = {
-      format = "󰃠 {percent}%";
+      format = "${icon ansi.cyan "󰃠"} {percent}%";
       on-click = controlCentre "monitor";
     };
     network = {
-      format-wifi = "󰖩 {essid}";
-      format-ethernet = "󰈀 wired";
-      format-disconnected = "󰖪 offline";
+      format-wifi = "${icon ansi.blue "󰖩"} {essid}";
+      format-ethernet = "${icon ansi.blue "󰈀"} wired";
+      format-disconnected = "${icon c.error "󰖪"} offline";
       tooltip-format = "{ifname} {ipaddr}";
       on-click = controlCentre "network";
     };
     bluetooth = {
-      format = "󰂯";
-      format-off = "󰂲";
-      format-connected = "󰂱 {num_connections}";
+      format = "${icon ansi.blue "󰂯"}";
+      format-off = "${icon c.on_surface_variant "󰂲"}";
+      format-connected = "${icon ansi.blue "󰂱"} {num_connections}";
       on-click = controlCentre "bluetooth";
     };
     battery = {
-      format = "{icon} {capacity}%";
-      format-charging = "󰂄 {capacity}%";
+      format = "${icon ansi.green "{icon}"} {capacity}%";
+      format-charging = "${icon ansi.green "󰂄"} {capacity}%";
       format-icons = [
         "󰁺"
         "󰁼"
@@ -167,17 +181,10 @@ let
   concatImap = f: list: builtins.concatLists (imap0 f list);
   elem = x: list: builtins.any (y: y == x) list;
 
-  # Segment colours, or the bar itself beyond either end. The bar's own
-  # background is see-through (lualine's `c`, slightly transparent, blurred
-  # by niri), so a separator next to it is transparent rather than a
-  # second layer of the same tint.
-  barOpacity = 0.85;
+  # Segment colours, or the bar itself beyond either end.
   bgAt =
     segments: i:
-    if i >= 0 && i < builtins.length segments then
-      (builtins.elemAt segments i).style.bg
-    else
-      "transparent";
+    if i >= 0 && i < builtins.length segments then (builtins.elemAt segments i).style.bg else bar;
 
   # Section separators: left segments end in a slant into the next one,
   # right segments start with a slant out of the previous one.
@@ -248,15 +255,14 @@ let
 
   # The bar is as tall as a line of text (`textSize`). A powerline glyph is
   # drawn from the font's ascent to descent, which lands a pixel short of the
-  # line GTK lays out, so the full-height glyphs (separators and the left
-  # edge) use a slightly larger size and a negative vertical margin: the
-  # bigger glyph overhangs the bar a little at top and bottom, where it is
-  # cut off, without making the bar taller.
+  # line GTK lays out, so the separators use a slightly larger size and a
+  # negative vertical margin: the bigger glyph overhangs the bar a little at
+  # top and bottom, where it is cut off, without making the bar taller.
   textSize = 15;
   separatorSize = 17;
   separatorOverhang = 2;
 
-  fullHeight = map (s: "#${cssId s.name}") separators ++ [ "#custom-edge" ];
+  fullHeight = map (s: "#${cssId s.name}") separators;
 
   style = ''
     /* Waybar is a GTK3 app and inherits the GTK theme's margins, padding,
@@ -276,8 +282,8 @@ let
     }
 
     window#waybar {
-      background: alpha(${sl.c.bg}, ${toString barOpacity});
-      color: ${sl.c.fg};
+      background: ${bar};
+      color: ${text};
     }
 
     /* Text modules get side padding; the workspace list pads its buttons. */
@@ -285,11 +291,6 @@ let
     .modules-right > widget > label,
     #tray {
       padding: 0 8px;
-    }
-
-    #custom-edge {
-      color: ${sl.edge.fg};
-      background: ${sl.edge.bg};
     }
 
     /* The power glyph is drawn wider than its cell; give it room before
@@ -302,18 +303,19 @@ let
       padding: 0 4px;
     }
 
-    /* The segment stays one colour: other workspaces are dimmed, the
-       active one is bold at full strength. */
+    /* Other workspaces are grey; the active one is bold in the logo's
+       accent. */
     #workspaces button {
       padding: 0 8px;
-      color: alpha(${sl.b.fg}, 0.55);
+      color: ${c.on_surface_variant};
       background: transparent;
     }
     #workspaces button:hover {
-      background: alpha(${sl.b.fg}, 0.15);
+      color: ${c.on_hover};
+      background: ${c.hover};
     }
     #workspaces button.active {
-      color: ${sl.b.fg};
+      color: ${c.primary};
       font-weight: bold;
     }
     #workspaces button.urgent {
@@ -321,7 +323,7 @@ let
       background: ${c.error};
     }
 
-    /* Section separators, dividers and the edge sit flush against their
+    /* Section separators and dividers sit flush against their
        neighbours. */
     ${builtins.concatStringsSep ",\n" (fullHeight ++ map (d: "#${cssId d.name}") dividers)} {
       padding: 0;
@@ -336,11 +338,11 @@ let
 
     #battery.warning { color: ${c.error}; }
     #battery.critical { color: ${c.error}; font-weight: bold; }
-    #pulseaudio.muted { color: alpha(${sl.b.fg}, 0.55); }
+    #pulseaudio.muted { color: ${c.on_surface_variant}; }
 
     tooltip {
       background: ${c.surface};
-      border: 1px solid ${sl.a.bg};
+      border: 1px solid ${c.primary};
     }
     tooltip label {
       color: ${text};
@@ -362,11 +364,7 @@ in
           layer = "top";
           position = "top";
           spacing = 0;
-          modules-left = [
-            "custom/edge"
-          ]
-          ++ concatImap (i: s: leftModules i s ++ [ (leftSep i) ]) left
-          ++ [ "niri/window" ];
+          modules-left = concatImap (i: s: leftModules i s ++ [ (leftSep i) ]) left ++ [ "niri/window" ];
           modules-center = [ ];
           modules-right = [ "tray" ] ++ concatImap (i: s: [ (rightSep i) ] ++ rightModules i s) right;
         }

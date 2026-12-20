@@ -1,5 +1,5 @@
 # Neovim via nvf, loosely modelled on LazyVim's defaults:
-# nvf's built-in theme (matching Ghostty; see theme.nix), snacks (picker,
+# the theme's colorscheme (matching Ghostty; see theme.nix), snacks (picker,
 # explorer, dashboard, notifier, lazygit), blink.cmp, lualine, bufferline,
 # which-key, gitsigns, flash, noice, trouble, todo-comments, grug-far,
 # mini.ai/pairs, treesitter + LSP, and Rust (rust-analyzer with clippy,
@@ -68,12 +68,21 @@ in
 
         # nvf's built-in theme support: it adds the plugin and applies the
         # colorscheme before any other plugin is set up.
-        theme = {
+        theme = lib.mkIf (theme.nvim.plugin == null) {
           enable = true;
           inherit (theme.nvim) name style;
-          # No background of its own, so Ghostty's see-through background
-          # (apps/ghostty.nix) shows through.
-          transparent = true;
+        };
+
+        # A scheme nvf has no built-in theme for (theme.nix's `nvim.plugin`):
+        # the plugin, applied in the same place nvf applies its own themes.
+        startPlugins = lib.optional (theme.nvim.plugin != null) (theme.nvim.plugin pkgs);
+        luaConfigRC.theme = lib.mkIf (theme.nvim.plugin != null) {
+          before = [
+            "pluginConfigs"
+            "lazyConfigs"
+          ];
+          after = [ ];
+          data = theme.nvim.setup;
         };
 
         # UI

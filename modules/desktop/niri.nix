@@ -23,8 +23,7 @@
 let
   c = config.theme.colors;
   # Waybar's segment colours, which mirror Neovim's status line.
-  sl = config.theme.nvim.statusline;
-  inherit (config.theme) cursor;
+  inherit (config.theme) cursor background;
   keyboardLayout = config.keyboard.layout;
 in
 {
@@ -105,9 +104,11 @@ in
           spawn-at-startup "${waybar}"
 
           // ------------------------------------------------------------
-          // Look: theme borders, square corners, shadows, blur
+          // Look: theme borders, square corners, shadows, all solid
           // ------------------------------------------------------------
           layout {
+              // Shown where there's no wallpaper (theme.nix).
+              background-color "${background}"
               gaps 10
               center-focused-column "never"
               default-column-width { proportion 0.5; }
@@ -119,7 +120,7 @@ in
               // the palette's secondary.
               border {
                   width 2
-                  active-gradient from="${sl.b.fg}" to="${c.secondary}" angle=45
+                  active-gradient from="${c.primary}" to="${c.secondary}" angle=45
                   inactive-color "${c.outline_variant}"
               }
               shadow {
@@ -129,11 +130,6 @@ in
                   offset x=0 y=2
                   color "${c.shadow}ee"
               }
-          }
-
-          blur {
-              passes 2
-              offset 3
           }
 
           // Snappy animations: one fast ease-out curve, 150-250 ms.
@@ -168,28 +164,6 @@ in
               }
           }
 
-          // Blur behind see-through windows (the wallpaper shows through).
-          window-rule {
-              background-effect {
-                  blur true
-              }
-          }
-
-          // Unfocused windows are slightly see-through. (niri can't dim
-          // them, and focused windows, fullscreen video included, stay
-          // opaque.)
-          window-rule {
-              match is-active=false
-              opacity 0.85
-          }
-
-          // Ghostty makes only its own background see-through
-          // (apps/ghostty.nix), so its text stays crisp: no window opacity.
-          window-rule {
-              match app-id=r#"^com\.mitchellh\.ghostty$"#
-              opacity 1.0
-          }
-
           // Noctalia's settings window floats.
           window-rule {
               match app-id=r#"^dev\.noctalia\.Noctalia$"#
@@ -198,13 +172,10 @@ in
               default-window-height { proportion 0.85; }
           }
 
-          // Blur behind Noctalia's panels and Waybar's see-through background.
-          layer-rule {
-              match namespace="^noctalia-(notification|panel|attached-panel|osd|window-switcher)$"
-              match namespace="^waybar$"
-              background-effect {
-                  blur true
-              }
+          // The overview's backdrop is the same plain background, unless
+          // Noctalia's (a blurred wallpaper) covers it.
+          overview {
+              backdrop-color "${background}"
           }
 
           // Noctalia's backdrop shows in the overview and between workspaces.

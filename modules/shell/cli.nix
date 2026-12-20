@@ -1,8 +1,7 @@
-# Terminal tools, each in Everforest: btop with its built-in
-# everforest-dark-medium theme, bat in the terminal's own colours (its `ansi`
-# theme; bat has no Everforest theme), eza (also in the terminal's colours, with
-# icons) behind `ls`, and fastfetch (with its NixOS logo) to run when you
-# want it.
+# Terminal tools in the terminal's own colours (Ghostty's Sonokai; see
+# theme.nix), since none has a Sonokai theme: btop with its TTY theme, bat
+# with its `ansi` theme, eza (with icons) behind `ls`, and fastfetch (with
+# its NixOS logo) to run when you want it.
 { inputs, ... }:
 {
   flake.modules.nixos.cli = {
@@ -15,11 +14,7 @@
 
     wrappers.btop = {
       enable = true;
-      settings = {
-        color_theme = "everforest-dark-medium";
-        # Use the terminal's (see-through) background.
-        theme_background = false;
-      };
+      settings.color_theme = "TTY";
     };
 
     wrappers.bat = {

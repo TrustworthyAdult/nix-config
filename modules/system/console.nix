@@ -15,11 +15,7 @@ in
   flake.modules.nixos.console =
     { pkgs, lib, ... }:
     let
-      colors =
-        [ c.surface ]
-        ++ lib.sublist 1 6 ansi
-        ++ [ terminal.foreground ]
-        ++ lib.sublist 8 8 ansi;
+      colors = [ c.surface ] ++ lib.sublist 1 6 ansi ++ [ terminal.foreground ] ++ lib.sublist 8 8 ansi;
     in
     {
       console = {
